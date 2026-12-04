@@ -1,5 +1,7 @@
-import sys
+
 import json
+import sys
+
 from paddleocr import PaddleOCR
 
 

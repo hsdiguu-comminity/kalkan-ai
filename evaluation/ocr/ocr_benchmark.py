@@ -1,14 +1,13 @@
 
 import json
-import subprocess
 import re
+import subprocess
 from pathlib import Path
 
-import pandas as pd
-from PIL import Image
-import pytesseract
 import easyocr
-
+import pandas as pd
+import pytesseract
+from PIL import Image
 
 # Klasor yolları
 BASE_DIR = Path(__file__).resolve().parent
@@ -118,7 +117,7 @@ def run_paddleocr_batch(image_paths):
         *[str(path) for path in image_paths]
     ]
 
-    process = subprocess.run(
+    process = subprocess.run(  # noqa: S603
         command,
         capture_output=True,
         text=True,
@@ -293,3 +292,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
