@@ -25,3 +25,4 @@ wandb/
 *.pt
 *.bin
 *.safetensors
+.venv-paddle/
