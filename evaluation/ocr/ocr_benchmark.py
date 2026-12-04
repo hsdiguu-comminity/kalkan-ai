@@ -1,4 +1,3 @@
-
 import json
 import re
 import subprocess
@@ -46,11 +45,7 @@ def edit_distance(reference, prediction):
         for j in range(1, cols):
             cost = 0 if reference[i - 1] == prediction[j - 1] else 1
 
-            dp[i][j] = min(
-                dp[i - 1][j] + 1,
-                dp[i][j - 1] + 1,
-                dp[i - 1][j - 1] + cost
-            )
+            dp[i][j] = min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost)
 
     return dp[-1][-1]
 
@@ -74,20 +69,14 @@ def calculate_wer(reference, prediction):
     if len(reference_words) == 0:
         return 0 if len(prediction_words) == 0 else 1
 
-    return edit_distance(
-        reference_words,
-        prediction_words
-    ) / len(reference_words)
+    return edit_distance(reference_words, prediction_words) / len(reference_words)
 
 
 def run_tesseract(image_path):
     """Tesseract OCR calistirir."""
     image = Image.open(image_path)
 
-    return pytesseract.image_to_string(
-        image,
-        lang="tur"
-    )
+    return pytesseract.image_to_string(image, lang="tur")
 
 
 def run_easyocr(reader, image_path):
@@ -102,32 +91,19 @@ def run_paddleocr_batch(image_paths):
     """PaddleOCR'u ayri sanal ortamda calistirir."""
 
     if not PADDLE_PYTHON.exists():
-        raise FileNotFoundError(
-            f"Paddle Python bulunamadi: {PADDLE_PYTHON}"
-        )
+        raise FileNotFoundError(f"Paddle Python bulunamadi: {PADDLE_PYTHON}")
 
     if not PADDLE_WORKER.exists():
-        raise FileNotFoundError(
-            f"Paddle worker bulunamadi: {PADDLE_WORKER}"
-        )
+        raise FileNotFoundError(f"Paddle worker bulunamadi: {PADDLE_WORKER}")
 
-    command = [
-        str(PADDLE_PYTHON),
-        str(PADDLE_WORKER),
-        *[str(path) for path in image_paths]
-    ]
+    command = [str(PADDLE_PYTHON), str(PADDLE_WORKER), *[str(path) for path in image_paths]]
 
     process = subprocess.run(  # noqa: S603
-        command,
-        capture_output=True,
-        text=True,
-        encoding="utf-8"
+        command, capture_output=True, text=True, encoding="utf-8"
     )
 
     if process.returncode != 0:
-        raise RuntimeError(
-            process.stderr or "PaddleOCR calistirilamadi."
-        )
+        raise RuntimeError(process.stderr or "PaddleOCR calistirilamadi.")
 
     output_lines = process.stdout.strip().splitlines()
 
@@ -149,10 +125,7 @@ def main():
     easy_reader = None
 
     try:
-        easy_reader = easyocr.Reader(
-            ["tr", "en"],
-            gpu=False
-        )
+        easy_reader = easyocr.Reader(["tr", "en"], gpu=False)
         print("EasyOCR hazir.")
 
     except Exception as e:
@@ -183,7 +156,6 @@ def main():
 
     # Her gorseli isle
     for row, image_path in valid_rows:
-
         filename = row["filename"]
         expected_text = row["ground_truth"]
 
@@ -196,14 +168,16 @@ def main():
             cer = calculate_cer(expected_text, predicted_text)
             wer = calculate_wer(expected_text, predicted_text)
 
-            results.append({
-                "filename": filename,
-                "engine": "Tesseract",
-                "ground_truth": expected_text,
-                "prediction": predicted_text,
-                "CER": cer,
-                "WER": wer
-            })
+            results.append(
+                {
+                    "filename": filename,
+                    "engine": "Tesseract",
+                    "ground_truth": expected_text,
+                    "prediction": predicted_text,
+                    "CER": cer,
+                    "WER": wer,
+                }
+            )
 
             print(f"Tesseract CER: {cer:.4f} | WER: {wer:.4f}")
 
@@ -213,22 +187,21 @@ def main():
         # EasyOCR
         if easy_reader is not None:
             try:
-                predicted_text = run_easyocr(
-                    easy_reader,
-                    image_path
-                )
+                predicted_text = run_easyocr(easy_reader, image_path)
 
                 cer = calculate_cer(expected_text, predicted_text)
                 wer = calculate_wer(expected_text, predicted_text)
 
-                results.append({
-                    "filename": filename,
-                    "engine": "EasyOCR",
-                    "ground_truth": expected_text,
-                    "prediction": predicted_text,
-                    "CER": cer,
-                    "WER": wer
-                })
+                results.append(
+                    {
+                        "filename": filename,
+                        "engine": "EasyOCR",
+                        "ground_truth": expected_text,
+                        "prediction": predicted_text,
+                        "CER": cer,
+                        "WER": wer,
+                    }
+                )
 
                 print(f"EasyOCR CER: {cer:.4f} | WER: {wer:.4f}")
 
@@ -245,14 +218,16 @@ def main():
                 cer = calculate_cer(expected_text, predicted_text)
                 wer = calculate_wer(expected_text, predicted_text)
 
-                results.append({
-                    "filename": filename,
-                    "engine": "PaddleOCR",
-                    "ground_truth": expected_text,
-                    "prediction": predicted_text,
-                    "CER": cer,
-                    "WER": wer
-                })
+                results.append(
+                    {
+                        "filename": filename,
+                        "engine": "PaddleOCR",
+                        "ground_truth": expected_text,
+                        "prediction": predicted_text,
+                        "CER": cer,
+                        "WER": wer,
+                    }
+                )
 
                 print(f"PaddleOCR CER: {cer:.4f} | WER: {wer:.4f}")
 
@@ -266,17 +241,11 @@ def main():
     if results:
         results_df = pd.DataFrame(results)
 
-        results_df.to_csv(
-            RESULTS_FILE,
-            index=False,
-            encoding="utf-8-sig"
-        )
+        results_df.to_csv(RESULTS_FILE, index=False, encoding="utf-8-sig")
 
         print("\nSonuclar kaydedildi:", RESULTS_FILE)
 
-        summary = results_df.groupby("engine")[
-            ["CER", "WER"]
-        ].mean()
+        summary = results_df.groupby("engine")[["CER", "WER"]].mean()
 
         print("\n--- OCR KARSILASTIRMA SONUCLARI ---")
         print(summary)
@@ -292,4 +261,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
