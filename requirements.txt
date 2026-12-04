@@ -1,5 +1,5 @@
 # AI servisi (FastAPI) çalışma bağımlılıkları
-fastapi>=0.115
+fastapi>=0.115,<0.130
 uvicorn[standard]>=0.32
 pydantic>=2.9
 pydantic-settings>=2.6
