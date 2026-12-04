@@ -16,7 +16,6 @@ jobs:
           cache: pip
           cache-dependency-path: requirements-dev.txt
       - run: pip install -r requirements-dev.txt
-      - run: pip show fastapi opentelemetry-api opentelemetry-sdk
       - run: ruff check .
       - run: ruff format --check .
       - run: pytest -q
