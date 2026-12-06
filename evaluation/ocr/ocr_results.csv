@@ -1,0 +1,7 @@
+﻿filename,engine,ground_truth,prediction,CER,WER
+sms1.png,EasyOCR,Hesabınıza giriş yapıldı.,Hesabınıza giriş yapıldı.,0.0,0.0
+sms1.png,PaddleOCR,Hesabınıza giriş yapıldı.,Hesabiniza giris yapild..,0.2,1.0
+sms2.png,EasyOCR,Şifrenizi kimseyle paylaşmayınız.,Şifrenizi kimseyle paylaşmayınız.,0.0,0.0
+sms2.png,PaddleOCR,Şifrenizi kimseyle paylaşmayınız.,Sifrenizi kimseyle paylasmayiniz.,0.12121212121212122,0.6666666666666666
+sms3.png,EasyOCR,Ödemeniz başarıyla tamamlandı.,Ödemeniz başarıyla tamamlandı.,0.0,0.0
+sms3.png,PaddleOCR,Ödemeniz başarıyla tamamlandı.,Odemeniz basariyla tamamland..,0.13333333333333333,1.0
